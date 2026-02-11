@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Graph & Data Challenge</title>
+<script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
+
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+        color: white;
+        text-align: center;
+        margin: 0;
+        padding: 0;
+    }
+
+    #game { display: none; margin-top: 40px; }
+
+    .door-container {
+        display: flex;
+        justify-content: center;
+        gap: 30px;
+        margin-top: 40px;
+    }
+
+    .door {
+        width: 120px;
+        height: 180px;
+        background: #222;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        font-size: 16px;
+        padding: 10px;
+        transition: 0.4s;
+        box-shadow: 0 0 10px black;
+    }
+
+    .green {
+        background: green !important;
+        box-shadow: 0 0 25px lime;
+    }
+
+    .red {
+        background: red !important;
+        box-shadow: 0 0 25px red;
+    }
+
+    #startScreen { margin-top: 100px; }
+
+    input, button {
+        padding: 10px;
+        font-size: 16px;
+        border-radius: 5px;
+        border: none;
+        margin-top: 15px;
+    }
+
+    button {
+        background: #00c6ff;
+        color: white;
+        cursor: pointer;
+    }
+
+    button:hover {
+        background: #0072ff;
+    }
+
+    #explanation {
+        margin-top: 20px;
+        font-size: 18px;
+        color: #00e0ff;
+        display: none;
+    }
+
+    /* Certificate */
+    #certificate {
+        display: none;
+        margin-top: 60px;
+        background: linear-gradient(135deg, #0a1a2f, #112d4e, #1b3c73);
+        color: white;
+        padding: 50px;
+        width: 65%;
+        margin-left: auto;
+        margin-right: auto;
+        border-radius: 15px;
+        box-shadow: 0 0 50px rgba(0,0,0,0.8);
+        border: 4px solid #00c6ff;
+    }
+
+    .cert-group {
+        font-size: 36px;
+        font-weight: bold;
+        letter-spacing: 4px;
+        color: #00c6ff;
+        margin-bottom: 20px;
+    }
+
+    .cert-title {
+        font-size: 32px;
+        font-weight: bold;
+        margin-bottom: 25px;
+    }
+
+    .cert-body {
+        font-size: 20px;
+        line-height: 1.8;
+    }
+
+    #certName {
+        font-size: 20px;
+        font-weight: bold;
+        color: #00e0ff;
+    }
+</style>
+</head>
+<body>
+
+<h1>Graph & Data Challenge</h1>
+
+<div id="startScreen">
+    <h2>Enter Your Name</h2>
+    <input type="text" id="playerName" placeholder="Your Name">
+    <br>
+    <button onclick="startGame()">Start Game</button>
+</div>
+
+<div id="game">
+    <h2 id="question">Loading...</h2>
+
+    <div class="door-container">
+        <div class="door" onclick="selectOption(0)" id="door0"></div>
+        <div class="door" onclick="selectOption(1)" id="door1"></div>
+        <div class="door" onclick="selectOption(2)" id="door2"></div>
+    </div>
+
+    <button onclick="showExplanation()">Explanation</button>
+    <div id="explanation"></div>
+</div>
+
+<div id="certificate">
+    <div class="cert-group">SAMKAAT GROUPS</div>
+    <div class="cert-title">CERTIFICATE OF COMPLETION</div>
+
+    <div class="cert-body">
+        This is to proudly certify that<br>
+        <span id="certName">PLAYER NAME</span><br>
+        has successfully completed the<br>
+        <strong>Graph & Data Challenge</strong><br>
+        and demonstrated knowledge in Graph Theory and Data Representation.<br><br>
+        Congratulations on your achievement!
+    </div>
+
+    <button onclick="downloadCertificate()">Download Certificate</button>
+</div>
+
+<script>
+const questions = [
+    {
+        q: "What is the maximum number of edges in a simple graph with n vertices?",
+        options: ["n(n-1)/2", "n²", "2n"],
+        correct: 0,
+        exp: "In a simple graph, every pair of vertices can have only one edge. So maximum edges = n(n−1)/2."
+    },
+    {
+        q: "A graph with no cycles is called:",
+        options: ["Tree", "Complete Graph", "Directed Graph"],
+        correct: 0,
+        exp: "A tree is a connected graph that contains no cycles."
+    },
+    {
+        q: "Which data structure uses FIFO principle?",
+        options: ["Stack", "Queue", "Tree"],
+        correct: 1,
+        exp: "Queue follows First In First Out, meaning the first inserted element is removed first."
+    },
+    {
+        q: "Adjacency matrix is used to represent:",
+        options: ["Graph", "Stack", "Queue"],
+        correct: 0,
+        exp: "An adjacency matrix is a 2D array used to represent edges between vertices in a graph."
+    },
+    {
+        q: "DFS stands for:",
+        options: ["Depth First Search", "Data File System", "Dynamic Scan"],
+        correct: 0,
+        exp: "DFS is a graph traversal technique that explores as far as possible before backtracking."
+    }
+];
+
+let current = 0;
+let attempts = 0;
+let player = "Player";
+
+function startGame() {
+    let nameInput = document.getElementById("playerName").value.trim();
+    if (nameInput !== "") player = nameInput;
+
+    document.getElementById("startScreen").style.display = "none";
+    document.getElementById("game").style.display = "block";
+    loadQuestion();
+}
+
+function loadQuestion() {
+    if (current >= questions.length) {
+        document.getElementById("game").style.display = "none";
+        document.getElementById("certificate").style.display = "block";
+        document.getElementById("certName").innerText = player.toUpperCase();
+        return;
+    }
+
+    attempts = 0;
+    let q = questions[current];
+    document.getElementById("question").innerText = q.q;
+    document.getElementById("explanation").style.display = "none";
+
+    for (let i = 0; i < 3; i++) {
+        let door = document.getElementById("door" + i);
+        door.classList.remove("green", "red");
+        door.innerText = q.options[i];
+    }
+}
+
+function selectOption(index) {
+    let q = questions[current];
+    let door = document.getElementById("door" + index);
+
+    if (index === q.correct) {
+        door.classList.add("green");
+        setTimeout(() => {
+            current++;
+            loadQuestion();
+        }, 800);
+    } else {
+        attempts++;
+        door.classList.add("red");
+
+        if (attempts >= 2) {
+            setTimeout(() => {
+                current++;
+                loadQuestion();
+            }, 800);
+        }
+    }
+}
+
+function showExplanation() {
+    let q = questions[current];
+    let expDiv = document.getElementById("explanation");
+    expDiv.innerText = q.exp;
+    expDiv.style.display = "block";
+}
+
+function downloadCertificate() {
+    const cert = document.getElementById("certificate");
+
+    html2canvas(cert).then(canvas => {
+        const link = document.createElement("a");
+        link.download = player + "_certificate.png";
+        link.href = canvas.toDataURL();
+        link.click();
+    });
+}
+</script>
+
+</body>
+</html>
